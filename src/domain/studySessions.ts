@@ -11,10 +11,8 @@ import type { Timestamp } from './types';
  * mode, or how quickly they answered. A session record adds exactly that, and
  * nothing that can already be read elsewhere.
  *
- * Sessions are append-only. A session is created by the device it happens on,
- * under a random ID, and only that device ever adds answers to it. Two devices
- * can therefore never edit the same session, and syncing them is a union by
- * ID: a session can never be counted twice.
+ * Sessions are append-only, each under a random ID, so a session can never be
+ * counted twice.
  *
  * Every function here is pure and takes the time as an argument.
  */
@@ -229,8 +227,8 @@ export function sessionAccuracy(session: StudySession): number | null {
 export function betterSession(a: StudySession, b: StudySession): StudySession {
   if (a.answered !== b.answered) return a.answered > b.answered ? a : b;
   if (a.endedAt !== b.endedAt) return a.endedAt > b.endedAt ? a : b;
-  // The same session, compacted on one side: compaction is where every device
-  // ends up, so the compacted copy is kept.
+  // The same session, compacted on one side: every session ends up
+  // compacted, so the compacted copy is kept.
   if (a.results.length !== b.results.length) return a.results.length < b.results.length ? a : b;
   return a;
 }
@@ -260,8 +258,7 @@ export function dedupeSessions(sessions: readonly StudySession[]): {
  * {@link DETAILED_SESSIONS} sessions keep their per-card detail, older ones keep
  * their totals only, and beyond {@link MAX_SESSIONS} the oldest are dropped.
  *
- * The rule depends only on the sessions themselves, never on the clock, so
- * every device holding the same sessions compacts them in the same way.
+ * The rule depends only on the sessions themselves, never on the clock.
  */
 export function compactSessions(sessions: readonly StudySession[]): {
   sessions: StudySession[];

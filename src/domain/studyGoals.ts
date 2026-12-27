@@ -3,11 +3,10 @@ import type { Timestamp } from './types';
 /**
  * Study goals: targets the user sets for themselves, such as "30 cards a day".
  *
- * Each kind of goal is one record, so goals sync like everything else and two
- * devices changing different goals never meet. A goal is never deleted, only
- * switched off (`target: null`), so its history survives: every change is
- * kept with the time it was made, and past days and weeks are judged against
- * the target that applied then rather than today's.
+ * Each kind of goal is one record. A goal is never deleted, only switched off
+ * (`target: null`), so its history survives: every change is kept with the time
+ * it was made, and past days and weeks are judged against the target that
+ * applied then rather than today's.
  */
 
 export const GOAL_KINDS = [
@@ -172,7 +171,7 @@ export function targetAt(goal: StudyGoal | undefined, at: Timestamp): number | n
 
 /**
  * Two versions of one goal, combined. The later change decides the current
- * target (on a tie, `remote`, so every device chooses alike), and the history
+ * target (on a tie, `remote`), and the history
  * of changes from both sides is kept.
  */
 export function mergeGoal(local: StudyGoal, remote: StudyGoal): StudyGoal {

@@ -1,6 +1,6 @@
-# Static analysis of the app, the Edge Function code and the repository's scripts and workflows
+# Static analysis of the app and the repository's scripts and workflows
 # with GitHub CodeQL. Results appear under Security → Code scanning. To make a new alert block
-# merging, require the "CodeQL" check in the branch ruleset (docs/SECURITY_PRODUCTION_CHECKLIST.md).
+# merging, require the "CodeQL" check in the branch ruleset.
 name: CodeQL
 
 on:

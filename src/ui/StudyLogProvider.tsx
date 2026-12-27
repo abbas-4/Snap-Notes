@@ -66,8 +66,6 @@ export default function StudyLogProvider({ storage, children }: StudyLogProvider
     [blocked, canSave, replaceState, resolved],
   );
 
-  const getAnalytics = useCallback(() => stateRef.current, []);
-
   useEffect(() => {
     if (!canSave) return;
     const onStorage = (event: StorageEvent) => {
@@ -124,11 +122,8 @@ export default function StudyLogProvider({ storage, children }: StudyLogProvider
       logAnswer,
       setGoal,
       clearSessions,
-      snapshot: state,
-      getAnalytics,
-      replaceAnalytics: commit,
     }),
-    [state, analyticsWarning, logAnswer, setGoal, clearSessions, getAnalytics, commit],
+    [state, analyticsWarning, logAnswer, setGoal, clearSessions],
   );
 
   return <StudyLogContext.Provider value={value}>{children}</StudyLogContext.Provider>;

@@ -21,6 +21,5 @@
     "noUncheckedIndexedAccess": true,
     "erasableSyntaxOnly": true
   },
-  "include": ["src"],
-  "exclude": ["src/**/*.integration.test.ts", "src/test/integration.ts"]
+  "include": ["src"]
 }

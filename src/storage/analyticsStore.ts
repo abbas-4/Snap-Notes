@@ -47,10 +47,6 @@ const timestampSchema = z.number().int().positive();
 const countSchema = z.number().int().nonnegative();
 const daySchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
-/**
- * The rules here and in `snapnotes_private.apply_session` (supabase/migrations)
- * must agree: anything the server stores, every device must be able to read.
- */
 export const studySessionSchema = z
   .object({
     id: idSchema,

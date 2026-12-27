@@ -1,8 +1,7 @@
 // Checks a production build (dist/ or an assembled _site/) for security regressions before it
 // is published:
 //   * index.html carries the Content Security Policy and referrer policy from vite.config.ts;
-//   * no file contains a secret: a Supabase secret or service-role key, an Anthropic API key,
-//     or a private key (the publishable key and project URL are public by design);
+//   * no file contains a private key;
 //   * no source maps, .env files or other development files are published.
 //
 // Usage: node scripts/verify-build-security.mjs <dir>
@@ -16,13 +15,7 @@ if (!dir) {
   process.exit(2);
 }
 
-const SECRET_PATTERNS = [
-  ['Supabase secret key', /sb_secret_[A-Za-z0-9_-]{16,}/],
-  ['Anthropic API key', /sk-ant-[A-Za-z0-9_-]{16,}/],
-  ['private key', /-----BEGIN [A-Z ]*PRIVATE KEY-----/],
-];
-// A JWT whose payload grants more than a signed-in user has.
-const JWT = /eyJ[A-Za-z0-9_-]{8,}\.(eyJ[A-Za-z0-9_-]{8,})\.[A-Za-z0-9_-]{8,}/g;
+const PRIVATE_KEY = /-----BEGIN [A-Z ]*PRIVATE KEY-----/;
 const FORBIDDEN_FILES = [/\.map$/, /(^|\/)\.env/, /\.tsx?$/, /(^|\/)\.git\//, /\.sql$/];
 
 let failed = false;
@@ -43,17 +36,7 @@ for await (const path of files(dir)) {
   const name = relative(dir, path);
   if (FORBIDDEN_FILES.some((pattern) => pattern.test(name))) fail(`${name} must not be published`);
   const text = (await readFile(path)).toString('latin1');
-  for (const [label, pattern] of SECRET_PATTERNS) {
-    if (pattern.test(text)) fail(`${name} contains what looks like a ${label}`);
-  }
-  for (const match of text.matchAll(JWT)) {
-    try {
-      const role = JSON.parse(Buffer.from(match[1], 'base64url').toString()).role;
-      if (role !== 'anon' && role !== undefined) fail(`${name} contains a JWT with role "${role}"`);
-    } catch {
-      // Not a JWT after all.
-    }
-  }
+  if (PRIVATE_KEY.test(text)) fail(`${name} contains what looks like a private key`);
 }
 
 const index = await readFile(join(dir, 'index.html'), 'utf8');
@@ -82,4 +65,4 @@ if (!/<meta name="referrer" content="no-referrer"/.test(index)) {
 }
 
 if (failed) process.exit(1);
-console.log(`OK    ${dir}: security policy present, no secrets or development files found`);
+console.log(`OK    ${dir}: security policy present, no private keys or development files found`);

@@ -16,28 +16,19 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc -b",
-    "check:functions": "npx --yes deno@2.9.6 check --config supabase/functions/generate-flashcards/deno.json supabase/functions/generate-flashcards/index.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "coverage": "vitest run --coverage",
-    "test:integration": "node scripts/test-integration.mjs",
     "verify:legacy": "node scripts/verify-legacy.mjs",
-    "verify:site": "node scripts/verify-site.mjs",
-    "db:start": "npx --yes supabase@2.122.0 start -x studio,imgproxy,vector,logflare,supavisor,postgres-meta",
-    "db:stop": "npx --yes supabase@2.122.0 stop",
-    "db:reset": "npx --yes supabase@2.122.0 db reset",
-    "db:status": "npx --yes supabase@2.122.0 status"
+    "verify:site": "node scripts/verify-site.mjs"
   },
   "dependencies": {
-    "@supabase/supabase-js": "2.119.2",
-    "pdfjs-dist": "6.5.438",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^8.5.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@anthropic-ai/sdk": "1.21.0",
     "@eslint/js": "^10.0.1",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/dom": "^10.4.2",

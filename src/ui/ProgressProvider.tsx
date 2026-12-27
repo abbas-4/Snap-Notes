@@ -37,7 +37,7 @@ export default function ProgressProvider({ storage, children }: ProgressProvider
   const [progress, setProgress] = useState<ProgressData>(() => loaded.data);
   const [saveError, setSaveError] = useState<string | null>(null);
   // The latest progress, updated the moment a write lands, so operations made
-  // between renders (a sync, a quick second answer) build on each other.
+  // between renders (a quick second answer) build on each other.
   const progressRef = useRef(progress);
   const replaceState = useCallback((next: ProgressData) => {
     progressRef.current = next;
@@ -184,21 +184,8 @@ export default function ProgressProvider({ storage, children }: ProgressProvider
       resetCard,
       resetDeck,
       resetAll,
-      snapshot: current,
-      getProgress,
-      replaceProgress: commit,
     }),
-    [
-      records,
-      current,
-      progressWarning,
-      gradeCard,
-      resetCard,
-      resetDeck,
-      resetAll,
-      getProgress,
-      commit,
-    ],
+    [records, current.history, progressWarning, gradeCard, resetCard, resetDeck, resetAll],
   );
 
   return <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>;
