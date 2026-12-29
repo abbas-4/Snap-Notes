@@ -19,7 +19,6 @@ import {
 import { countProgress } from '../../domain/progressStats';
 import { recommend } from '../../domain/recommendations';
 import { dayKey } from '../../domain/srs';
-import { useOptionalSync } from '../account/cloud';
 import { useStudyLog } from '../studyLog';
 import { useAnalyticsBase } from '../useAnalytics';
 import { useNow } from '../useNow';
@@ -83,7 +82,6 @@ function AnalyticsDashboard() {
   const period: AnalyticsPeriod = isAnalyticsPeriod(requested) ? requested : DEFAULT_PERIOD;
   const option = PERIOD_OPTIONS.find((p) => p.id === period) ?? PERIOD_OPTIONS[1]!;
   const { goals, setGoal } = useStudyLog();
-  const sync = useOptionalSync();
   const { hash } = useLocation();
 
   // Refreshed every minute, so "today" moves on at midnight; the figures only
@@ -141,29 +139,16 @@ function AnalyticsDashboard() {
     setParams(updated, { replace: true });
   }
 
-  const syncing = sync !== null && (sync.status === 'syncing' || sync.status === 'linking');
-  const signedIn =
-    sync !== null && !['disabled', 'signed-out', 'session-expired'].includes(sync.status);
   const previousName = period === 'all' ? null : `previous ${figures.summary.range.days} days`;
 
   return (
     <div className="space-y-10">
       <header className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">Analytics</h1>
-            <p className="mt-0.5 text-sm text-gray-600">
-              Worked out from what you have actually studied. Nothing here is invented.
-            </p>
-          </div>
-          <div role="status" className="text-sm text-gray-600">
-            {syncing && (
-              <span className="inline-flex items-center gap-2 rounded-full bg-indigo-50 px-3 py-1 text-indigo-900">
-                <span className="h-2 w-2 rounded-full bg-indigo-500 motion-safe:animate-pulse" />
-                Updating from your other devices…
-              </span>
-            )}
-          </div>
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Analytics</h1>
+          <p className="mt-0.5 text-sm text-gray-600">
+            Worked out from what you have actually studied. Nothing here is invented.
+          </p>
         </div>
 
         <fieldset className="flex flex-wrap items-center gap-2">
@@ -262,7 +247,6 @@ function AnalyticsDashboard() {
         goals={goals}
         progress={figures.goalsProgress}
         onSave={(kind, target) => setGoal(kind, target)}
-        synced={signedIn}
       />
 
       {figures.hasActivity && <HistorySection base={base} untrackedDays={figures.untracked} />}

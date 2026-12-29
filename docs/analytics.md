@@ -12,7 +12,7 @@ collection that has never been studied shows empty states, not invented numbers.
 - [Weak cards](#weak-cards)
 - [Recommendations](#recommendations)
 - [Goals](#goals)
-- [Storage, sync and the database migration](#storage-sync-and-the-database-migration)
+- [Storage](#storage)
 - [Code layout](#code-layout)
 - [Testing](#testing)
 - [Assumptions and limitations](#assumptions-and-limitations)
@@ -74,8 +74,7 @@ refresh and can be linked to.
 
 The page is loaded on first visit (it has its own bundle) with a loading message; if it cannot be
 loaded offline it says so. A fault while drawing it is caught and shown in place of the page, with
-_Try again_; studying is never affected. While a sync is running, the page says it is updating from
-other devices, and the figures change as soon as the merged data is saved.
+_Try again_; studying is never affected.
 
 ## How each metric is calculated
 
@@ -90,8 +89,7 @@ the time as an argument.
   (`max(0, log − Review answers in sessions)`).
 
 So a day studied after this milestone is counted from its sessions, and a day before it from the
-review log. The two are never simply added. The same rule holds after sync, because both the review
-log and the sessions are merged without double counting (see below).
+review log. The two are never simply added.
 
 | Metric                    | Definition                                                                                     |
 | ------------------------- | ---------------------------------------------------------------------------------------------- |
@@ -198,12 +196,11 @@ Past days and weeks are judged against the target that applied **then**, so rais
 rewrite history; a period with no goal in force is shown as "no goal". The goal history shows the
 last 14 days or 8 weeks.
 
-Goals are saved with the study log. Signed in, they sync to the account like everything else (see
-below); signed out, they stay in the browser.
+Goals are saved with the study log, in the browser.
 
-## Storage, sync and the database migration
+## Storage
 
-**In the browser** the study log and goals live under a new key, `snapnotes.analytics.v1`:
+The study log and goals live under a new key, `snapnotes.analytics.v1`:
 
 ```json
 { "version": 1, "sessions": [ … ], "goals": [ … ] }
@@ -216,51 +213,13 @@ newer version is left untouched, and another tab's changes are picked up through
 
 To fit browser storage, the newest **400** sessions keep their per-card `results`; older ones keep
 only their totals (which is all the history, charts and streaks need), and beyond **3,000** sessions
-the oldest are dropped. The rule depends only on the sessions, not the clock, so every device
-compacts the same way. Long-term figures do not depend on it: the review log and each card's lifetime
+the oldest are dropped. Long-term figures do not depend on it: the review log and each card's lifetime
 record are kept as before.
 
 **Resetting all progress** (Statistics page) now also forgets the study sessions, which hold the
 streaks and analytics; goals are kept. Resetting one card or one deck does not touch the log (as it
 never touched the review log), and deleting a card or deck never deletes sessions: the study
 happened, and the analytics account for it.
-
-**Sync.** Sessions and goals are two new record kinds in the Milestone 8 sync engine — no second
-sync system. They use the same pull/merge/push cycle, revisions, tombstones, offline queue (pending
-changes are the difference from the server's last confirmed version) and retry rules.
-
-- **Sessions never conflict in practice.** Each is written only by the device it happened on, under
-  a random ID. Two copies of one session can differ only by how far it had got, so the copy with
-  more answers is kept. Sync is a union by ID: a session can never be counted twice, and the review
-  log keeps its own Milestone 8 rule (reviews since the shared version are added; with no shared
-  version, the larger count is used).
-- **Goals**: the later change sets the target; the change histories from both devices are combined.
-- **Linking** a browser to an account joins sessions by ID, and moves a session's results onto the
-  account's copy of a card when the card was matched by content under another ID. _Use the
-  account's_ replaces this browser's study log and goals with the account's, so one account's study
-  history never appears in another's.
-- **Signing out with _remove my data_** removes the study log from the browser too, and **deleting
-  the account** removes it from the server (and from the browser when that box is ticked).
-
-**Database migration** —
-[`supabase/migrations/20261114000000_study_analytics.sql`](../supabase/migrations/20261114000000_study_analytics.sql).
-It only adds; nothing existing is altered or removed:
-
-- Two tables, `study_sessions` and `study_goals`, keyed by `(user_id, id)`, with `revision`,
-  `deleted` and `server_updated_at` like the Milestone 8 tables; check constraints mirroring the
-  app's validation; indexes on `(user_id, revision)`; cascading deletes from `auth.users`.
-- Row Level Security on both: users read only their own rows; no direct writes.
-- `apply_session` / `apply_goal`, called by `sync_push` per change, validate every field (including
-  each per-card result and goal change) and are idempotent for retried uploads.
-- `sync_pull` gains a `kinds text[]` parameter, defaulting to the four Milestone 8 kinds. An app from
-  before this milestone does not send it and so is **never sent a record it cannot read**: mixed
-  versions keep syncing. When such a device is updated, its saved sync state has no entries for the
-  new kinds; it then reads the account again from the start, once, to pick up the sessions and goals
-  it skipped. Records it already has are recognised by revision and skipped, so nothing is applied
-  twice.
-
-Apply it with `npm run db:reset` locally, or `npx supabase@2.122.0 db push` on a hosted project
-(before deploying a build of this milestone with accounts enabled).
 
 ## Code layout
 
@@ -289,8 +248,6 @@ under a second in the tests.
 | `src/domain/studyGoals.test.ts`           | Validation, changes, targets over time, merging                                                                                        |
 | `src/domain/recommendations.test.ts`      | Every rule, getting started, ordering and determinism                                                                                  |
 | `src/storage/analyticsStore.test.ts`      | Loading, damaged entries, newer versions, full storage, the shared validation rules                                                    |
-| `src/sync/studyLogSync.test.ts`           | Merge rules, two devices offline, lost replies, deleted cards, linking and remapping, separate accounts, upgrading devices             |
-| `src/sync/studyLog.integration.test.ts`   | The same against the real database: round trips, idempotency, validation, RLS isolation, older apps, account deletion                  |
 | `src/ui/analytics/AnalyticsPage.test.tsx` | Navigation and loading, empty states, periods, charts, decks, weak cards, goals, recommendations, history, errors                      |
 | `src/ui/studyLog.test.tsx`                | Recording in Review, Quiz, Learn and Match; nothing in Study; reset                                                                    |
 
@@ -312,9 +269,6 @@ under a second in the tests.
   are no longer in all-time totals or streaks; sessions keep their own history.
 - **Weeks run Monday to Sunday** for weekly goals, summaries and charts, whatever the browser's
   locale.
-- **Days are the device's local days.** Two devices in different time zones each record their own
-  local day; nothing is converted.
-- **Mixed app versions**: an older app keeps syncing but does not show analytics, and its _Reset all
-  progress_ does not clear sessions saved by a newer one.
+- **Days are the device's local days.** Nothing is converted between time zones.
 - Charts are hand-drawn SVG (no chart library); on narrow screens the year heatmap scrolls sideways
   inside its panel.

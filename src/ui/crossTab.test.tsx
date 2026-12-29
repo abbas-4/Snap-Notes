@@ -5,7 +5,7 @@ import { STORAGE_KEY } from '../storage/localStore';
 import { makeAppData, makeCard, renderApp } from '../test/renderApp';
 
 /**
- * Two tabs share one localStorage. When the other tab (or sync running in it)
+ * Two tabs share one localStorage. When the other tab
  * saves, this tab takes the new data instead of later writing its older copy
  * over it. Storage events only fire for the browser's own storage, so this
  * test uses jsdom's.

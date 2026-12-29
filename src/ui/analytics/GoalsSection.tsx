@@ -212,23 +212,16 @@ export default function GoalsSection({
   goals,
   progress,
   onSave,
-  synced,
 }: {
   goals: readonly StudyGoal[];
   progress: GoalProgress[];
   onSave(kind: GoalKind, target: number | null): WriteResult;
-  /** Signed in: goals follow the account to other devices. */
-  synced: boolean;
 }) {
   return (
     <Section
       id="goals"
       title="Study goals"
-      description={
-        synced
-          ? 'Targets you set yourself. They sync with your account to your other devices.'
-          : 'Targets you set yourself, saved in this browser.'
-      }
+      description="Targets you set yourself, saved in this browser."
     >
       <ul className="grid gap-3 md:grid-cols-2">
         {GOAL_KINDS.map((kind) => (

@@ -2,7 +2,6 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef } fr
 import type { GoalKind, StudyGoal } from '../domain/studyGoals';
 import type { AnswerInput, SessionScope, StudyMode, StudySession } from '../domain/studySessions';
 import type { Timestamp } from '../domain/types';
-import type { AnalyticsData } from '../storage/analyticsStore';
 import type { WriteResult } from './appData';
 
 export type LogResult = { ok: true; sessionId: string } | { ok: false; message: string };
@@ -29,12 +28,6 @@ export interface StudyLogValue {
   setGoal(kind: GoalKind, target: number | null, now?: Timestamp): WriteResult;
   /** Forgets every recorded session. Goals are kept. */
   clearSessions(): WriteResult;
-  /** Everything above as it is saved, for sync. */
-  snapshot: AnalyticsData;
-  /** The latest data, including writes not yet rendered. For sync, not for display. */
-  getAnalytics(): AnalyticsData;
-  /** Replaces everything, validated and saved. Used by sync. */
-  replaceAnalytics(next: AnalyticsData): WriteResult;
 }
 
 export const StudyLogContext = createContext<StudyLogValue | null>(null);

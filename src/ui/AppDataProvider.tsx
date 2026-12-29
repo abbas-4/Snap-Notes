@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createDefaultDeck, createEmptyAppData, DEFAULT_DECK_ID } from '../domain/appData';
 import * as deckOps from '../domain/deckOps';
-import { addCards as addCardsTo, type CardText, type SaveTarget } from '../domain/generatedCards';
 import { createId } from '../domain/ids';
 import type { AppData, Card } from '../domain/types';
 import {
@@ -28,7 +27,6 @@ import {
 } from '../storage/migrationRecord';
 import {
   AppDataContext,
-  type AddCardsOutcome,
   type AppDataValue,
   type CardInput,
   type ImportOutcome,
@@ -109,8 +107,8 @@ export default function AppDataProvider({ storage, children }: AppDataProviderPr
     loaded.ok ? loaded.data : createEmptyAppData(Date.now()),
   );
   // The latest data, updated the moment a write lands. Every operation reads
-  // it at call time, so a change saved between renders (by sync, for
-  // example) is built upon rather than overwritten by an older copy.
+  // it at call time, so a change saved between renders (by another
+  // tab, for example) is built upon rather than overwritten by an older copy.
   const dataRef = useRef(data);
   const replaceState = useCallback((next: AppData) => {
     dataRef.current = next;
@@ -210,17 +208,6 @@ export default function AppDataProvider({ storage, children }: AppDataProviderPr
         updatedAt: now,
       };
       return commit({ ...data, decks, cards: [...data.cards, card] });
-    },
-    [commit],
-  );
-
-  const addCards = useCallback(
-    (target: SaveTarget, cards: readonly CardText[]): AddCardsOutcome => {
-      const result = addCardsTo(dataRef.current, target, cards);
-      if (!result.ok) return result;
-      const committed = commit(result.data);
-      if (!committed.ok) return committed;
-      return { ok: true, deckId: result.deckId, cardIds: result.cardIds };
     },
     [commit],
   );
@@ -394,7 +381,6 @@ export default function AppDataProvider({ storage, children }: AppDataProviderPr
       legacyRawData,
       importFromLegacy,
       addCard,
-      addCards,
       updateCard,
       deleteCard,
       createDeck,
@@ -404,7 +390,6 @@ export default function AppDataProvider({ storage, children }: AppDataProviderPr
       importCards,
       exportText,
       getData,
-      replaceData: commit,
     }),
     [
       data,
@@ -415,7 +400,6 @@ export default function AppDataProvider({ storage, children }: AppDataProviderPr
       legacyRawData,
       importFromLegacy,
       addCard,
-      addCards,
       updateCard,
       deleteCard,
       createDeck,
@@ -425,7 +409,6 @@ export default function AppDataProvider({ storage, children }: AppDataProviderPr
       importCards,
       exportText,
       getData,
-      commit,
     ],
   );
 

@@ -123,7 +123,7 @@ describe('saving the study log', () => {
   });
 });
 
-describe('the record rules shared with the server', () => {
+describe('the record rules', () => {
   it('accepts sessions for every deck or one, and no more than the per-session card limit', () => {
     expect(studySessionSchema.safeParse(session({ deckId: 'deck-1' })).success).toBe(true);
     expect(studySessionSchema.safeParse(session({ deckId: 'bad id' })).success).toBe(false);
